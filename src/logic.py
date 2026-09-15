@@ -1,1 +1,8 @@
-"""All computation: live metrics(raw/net wpm, accuracy, cpm) cross-session state, and owns the test state position, cursor, correctness truth"""
+"""Pure comparator: given the pressed key and the expected character, decide correct/incorrect. Holds no state, computes no metrics."""
+
+
+def correctness(typed_char, expected_char):
+    if typed_char == expected_char:
+        return 1
+    else:
+        return 0
