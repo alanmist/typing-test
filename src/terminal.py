@@ -6,6 +6,7 @@ This module is a stateless renderer. It does not track typing position, evaluate
 
 def text_render(passage: str) -> None:
     """Render the passage in grey and return the cursor to its beginning by a carriage return."""
+    print(f"\x1b[90m{passage}\x1b[0m\r", end="", flush=True)
 
 
 def char_painter(expected_char: str, event_type: str, correct: int | None) -> None:
