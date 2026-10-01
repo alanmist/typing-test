@@ -4,15 +4,35 @@ import sys
 import termios
 import tty
 import time
+import select
 
 
-def key_press():
+def key_press(timeout):
+    """Wait up to timeout seconds for one keystroke and return its event.
+
+    Returns (keystroke, event_type, timestamp):
+
+    Backspace: (None, "edit", time)
+
+    Ctrl-C: (None, "quit", time)
+
+    Printable character: (char, "char", time)
+
+    Any other input: (None, "unknown", time)
+
+    No input before timeout: (None, "timeout",time )
+
+    A timeout is a normal result, not an error. It signals the caller to check
+    its own state and wait for input again if appropriate.
+    """
     fd = sys.stdin.fileno()
     old_settings = termios.tcgetattr(fd)
 
     try:
         tty.setraw(fd)
-
+        ready, _, _ = select.select([sys.stdin], [], [], timeout)
+        if not ready:
+            return None, "timeout", time.perf_counter()
         key = sys.stdin.buffer.read(1)
         key_byte = key[0]
         timestamps = time.perf_counter()
@@ -41,5 +61,6 @@ def key_press():
 if __name__ == "__main__":
 
     print("press any key")
-    key = key_press()
+
+    key = key_press(0.2)
     print(f"You press {key}")

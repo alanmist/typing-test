@@ -32,7 +32,7 @@ def handel_resize(signum, frame):
 signal.signal(signal.SIGWINCH, handel_resize)
 try:
     while position < len(passage):
-
+        keystroke, key_event, timestamps = capture.key_press(0.001)
         if resize:
 
             if time.time() - last_signal_time > 0.2:
@@ -44,8 +44,6 @@ try:
                     terminal.text_render(passage)
                     need_repaint = True
                     resize = False
-
-        keystroke, key_event, timestamps = capture.key_press()
 
         if key_event == "char":
             row = (position // width) + 1
@@ -70,9 +68,8 @@ try:
 
         elif key_event == "quit":
             break
-        else:
-            continue
-        if need_repaint is True:
+        elif key_event == "timeout" and need_repaint:
+
             for i, verdict in enumerate(verdicts):
                 row = (i // width) + 1
                 col = (i % width) + 1
@@ -82,6 +79,8 @@ try:
             col = (position % width) + 1
             terminal.move_cursor(row, col)
             need_repaint = False
+        else:
+            continue
 
 finally:
     terminal.restore_screen()
