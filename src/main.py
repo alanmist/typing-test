@@ -8,34 +8,43 @@ import parser
 import text_generator
 import os
 import signal
-
-current_size = os.get_terminal_size().columns
-resize = False
-width = current_size
-
-
-def handel_resize(signum, frame):
-    global current_size, resize
-    current_size = os.get_terminal_size().columns
-    resize = True
-
-
-signal.signal(signal.SIGWINCH, handel_resize)
-
+import time
 
 passage, start, length = text_generator.get_passage(50)
 position = 0
 terminal.setup_screen()
 terminal.text_render(passage)
 verdicts = []
+
+
+width = os.get_terminal_size().columns
+resize = False
+need_repaint = False
+last_signal_time = time.time()
+
+
+def handel_resize(signum, frame):
+    global last_signal_time, resize
+    resize = True
+    last_signal_time = time.time()
+
+
+signal.signal(signal.SIGWINCH, handel_resize)
 try:
     while position < len(passage):
+
         if resize:
 
-            width = current_size
-            terminal.setup_screen()
-            terminal.text_render(passage)
-            resize = False
+            if time.time() - last_signal_time > 0.2:
+                new_width = os.get_terminal_size().columns
+
+                if new_width != width:
+                    width = new_width
+                    terminal.clear_screen()
+                    terminal.text_render(passage)
+                    need_repaint = True
+                    resize = False
+
         keystroke, key_event, timestamps = capture.key_press()
 
         if key_event == "char":
@@ -49,24 +58,32 @@ try:
             terminal.move_cursor(row, col)
             verdicts.append(correct)
 
-        elif key_event == "edit":
-            if position > 0:
-                position -= 1
-                row = (position // width) + 1
-                col = (position % width) + 1
+        elif key_event == "edit" and position > 0:
 
-            else:
-                row = 1
-                col = 1
-
+            position -= 1
+            row = (position // width) + 1
+            col = (position % width) + 1
             terminal.char_painter(passage[position], row, col, None)
-
             terminal.move_cursor(row, col)
-            verdicts.pop()
+            if len(verdicts) > 0:
+                verdicts.pop()
+
         elif key_event == "quit":
             break
         else:
             continue
+        if need_repaint is True:
+            for i, verdict in enumerate(verdicts):
+                row = (i // width) + 1
+                col = (i % width) + 1
+                terminal.char_painter(passage[i], row, col, verdict)
+
+            row = (position // width) + 1
+            col = (position % width) + 1
+            terminal.move_cursor(row, col)
+            need_repaint = False
+
 finally:
     terminal.restore_screen()
-    print("exited")
+    print(width)
+    print(need_repaint)

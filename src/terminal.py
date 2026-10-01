@@ -51,3 +51,9 @@ def restore_screen():
 
     sys.stdout.write("\033[?1049l")
     sys.stdout.flush()
+
+
+def clear_screen():
+    """Clear the screen"""
+    sys.stdout.write("\033[2J")
+    sys.stdout.flush()
