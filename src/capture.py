@@ -12,7 +12,7 @@ def key_press(timeout):
 
     Returns (keystroke, event_type, timestamp):
 
-    Backspace: (None, "edit", time)
+    Backspace: ("backspace", "edit", time)
 
     Ctrl-C: (None, "quit", time)
 
@@ -38,7 +38,7 @@ def key_press(timeout):
         timestamps = time.perf_counter()
 
         if key == b"\x7f":
-            keystroke = None
+            keystroke = "backspace"
             key_event = "edit"
             return keystroke, key_event, timestamps
         elif key == b"\x03":
