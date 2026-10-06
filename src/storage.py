@@ -75,5 +75,21 @@ def insert_event(session_id, position, key_pressed, event_type, correct, timesta
         raise
 
 
+def update_duration(session_id, duration):
+
+    with closing(get_connection()) as conn:
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "UPDATE summary SET duration=? WHERE session_id=?", (duration, session_id)
+        )
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return False
+        else:
+            conn.commit()
+            return True
+
+
 if __name__ == "__main__":
     db_init()
