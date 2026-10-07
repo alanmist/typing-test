@@ -13,9 +13,18 @@ import time
 storage.db_init()
 passage, start, length = text_generator.get_passage(50)
 started_at = datetime.now().strftime("%Y-%m-%d %H:%M")
-session_id = storage.insert_summary(
-    started_at, "page", -1, start, length
-)  # -1 as place holder.
+set_test_duration = 10
+set_test_mode = "timed"
+if set_test_mode == "timed":
+    duration = set_test_duration
+    session_id = storage.insert_summary(
+        started_at, set_test_mode, set_test_duration, start, length
+    )
+else:
+    duration = -1
+    session_id = storage.insert_summary(
+        started_at, set_test_mode, duration, start, length
+    )  # -1 as place holder.
 
 position = 0
 terminal.setup_screen()
@@ -39,13 +48,20 @@ signal.signal(signal.SIGWINCH, handel_resize)
 
 start_time = None
 
-duration = 0
 try:
 
     while position < len(passage):
 
         keystroke, key_event, timestamps_value = capture.key_press(0.05)
+        if start_time is None and key_event == "char":
+            start_time = timestamps_value
 
+        if (
+            set_test_mode == "timed"
+            and start_time is not None
+            and (time.perf_counter() - start_time) >= set_test_duration
+        ):
+            break
         if resize:
 
             if time.time() - last_signal_time > 0.2:
@@ -59,8 +75,7 @@ try:
                     resize = False
 
         if key_event == "char":
-            if start_time is None:
-                start_time = timestamps_value
+            assert start_time is not None
 
             row = (position // width) + 1
             col = (position % width) + 1
@@ -99,6 +114,7 @@ try:
 
         elif key_event == "quit":
             break
+
         elif key_event == "timeout" and need_repaint:
 
             for i, verdict in enumerate(verdicts):
@@ -112,7 +128,9 @@ try:
             need_repaint = False
         else:
             continue
-    if start_time is not None:
+    if set_test_mode == "timed":
+        duration = set_test_duration
+    elif start_time is not None:
         duration = int(time.perf_counter() - start_time)
     else:
         duration = 0
