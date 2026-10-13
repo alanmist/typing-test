@@ -11,9 +11,11 @@ import signal
 import time
 
 storage.db_init()
-passage, start, length = text_generator.get_passage(50)
+passage_length = 200
+passage, start, length = text_generator.get_passage(passage_length)
+
 started_at = datetime.now().strftime("%Y-%m-%d %H:%M")
-set_test_duration = 10
+set_test_duration = 60
 set_test_mode = "timed"
 if set_test_mode == "timed":
     duration = set_test_duration
@@ -139,3 +141,17 @@ try:
 finally:
     terminal.restore_screen()
     storage.update_duration(session_id, duration)
+
+
+data = storage.test_reading()
+
+if data is None:
+    print("Test is not taken")
+else:
+    session_id, raw_accuracy, raw_wpm, cpm, net_wpm, net_accuracy = data
+    print(f"Test No {session_id}")
+    print(f"Raw Accuracy {raw_accuracy}%")
+    print(f"Net Accuracy {net_accuracy}%")
+    print(f"Raw WPM {round(raw_wpm)}")
+    print(f"Net WPM {round(net_wpm)}")
+    print(f"CPM {cpm}")
