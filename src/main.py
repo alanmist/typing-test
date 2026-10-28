@@ -142,16 +142,17 @@ finally:
     terminal.restore_screen()
     storage.update_duration(session_id, duration)
 
-
-data = storage.test_reading()
-
-if data is None:
-    print("Test is not taken")
+facts = storage.test_reading(session_id)
+if facts is None:
+    print("The Test is not taken")
 else:
-    session_id, raw_accuracy, raw_wpm, cpm, net_wpm, net_accuracy = data
-    print(f"Test No {session_id}")
-    print(f"Raw Accuracy {raw_accuracy}%")
-    print(f"Net Accuracy {net_accuracy}%")
-    print(f"Raw WPM {round(raw_wpm)}")
-    print(f"Net WPM {round(net_wpm)}")
-    print(f"CPM {cpm}")
+    metrics = logic.compute(facts)
+    if metrics is None:
+        print("Test is not taken")
+    else:
+        print(f"Session_id {metrics['session_id']}")
+        print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
+        print(f"CPM {round(metrics['cpm'])}")
+        print(f"Raw_WPM {round(metrics['raw_wpm'])}")
+        print(f"Net_Accuracy {(metrics['net_accuracy']):.1f}%")
+        print(f"Net_WPM {round(metrics['net_wpm'])}")
