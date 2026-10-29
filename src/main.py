@@ -142,13 +142,13 @@ finally:
     terminal.restore_screen()
     storage.update_duration(session_id, duration)
 
-facts = storage.test_reading(session_id)
+facts = storage.facts(session_id)
 if facts is None:
-    print("The Test is not taken")
+    print("Test is canceled, no metrics can be given")
 else:
     metrics = logic.compute(facts)
     if metrics is None:
-        print("Test is not taken")
+        print("The Test has too little data to give anything")
     else:
         print(f"Session_id {metrics['session_id']}")
         print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")

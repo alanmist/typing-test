@@ -91,18 +91,18 @@ def update_duration(session_id, duration):
             return True
 
 
-def test_reading(
+def facts(
     session_id=None,
 ) -> dict | None:
     try:
         with closing(get_connection()) as conn:
             cur = conn.cursor()
-            facts = {}
-            facts["session_id"] = session_id
+            data = {}
+            data["session_id"] = session_id
             if session_id is None:
                 cur.execute("SELECT MAX(session_id) FROM summary")
                 session_id = cur.fetchone()[0]
-                facts["session_id"] = session_id
+                data["session_id"] = session_id
 
             if session_id is None:
                 return
@@ -114,15 +114,15 @@ def test_reading(
             summary_data = cur.fetchone()
             if summary_data is None:
                 return
-            facts["mode"], facts["summary_duration"] = summary_data
+            data["mode"], data["summary_duration"] = summary_data
 
             cur.execute(
                 "SELECT MAX(timestamp) FROM events WHERE session_id=?", (session_id,)
             )
-            duration = cur.fetchone()[0]
-            facts["duration_ms"] = duration
+            duration_ms = cur.fetchone()[0]
+            data["duration_ms"] = duration_ms
 
-            if duration is None:
+            if duration_ms is None:
                 return
 
             cur.execute(
@@ -131,7 +131,7 @@ def test_reading(
             )
 
             total_keystroke = cur.fetchone()[0]
-            facts["total_keystroke"] = total_keystroke
+            data["total_keystroke"] = total_keystroke
 
             cur.execute(
                 "SELECT position,MAX(event_id) FROM events WHERE session_id=? AND event_type=? GROUP BY position",
@@ -149,7 +149,7 @@ def test_reading(
             position_reach, event_type = position_data
             if event_type == "char":
                 position_reach += 1
-            facts["position_reach"] = position_reach
+            data["position_reach"] = position_reach
 
             total_correct_key = 0
             incorrect_key = 0
@@ -167,17 +167,17 @@ def test_reading(
                     elif correct == 0:
                         incorrect_key += 1
 
-            facts["total_correct_key"] = total_correct_key
-            facts["incorrect_key"] = incorrect_key
+            data["total_correct_key"] = total_correct_key
+            data["incorrect_key"] = incorrect_key
             cur.execute(
                 "SELECT COUNT(*) FROM events WHERE session_id=? AND correct=?",
                 (session_id, 1),
             )
 
             correct_keystroke = cur.fetchone()[0]
-            facts["correct_keystroke"] = correct_keystroke
+            data["correct_keystroke"] = correct_keystroke
 
-        return facts
+        return data
 
     except sqlite3.OperationalError:
         raise
@@ -185,6 +185,3 @@ def test_reading(
 
 if __name__ == "__main__":
     db_init()
-    facts = test_reading()
-
-    print((facts))
