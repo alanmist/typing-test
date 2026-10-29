@@ -183,5 +183,20 @@ def facts(
         raise
 
 
+def get_session_ids():
+    with closing(get_connection()) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT session_id FROM summary ORDER BY session_id")
+
+        sids = cur.fetchall()
+        session_ids = [row[0] for row in sids]
+
+    return session_ids
+
+
 if __name__ == "__main__":
     db_init()
+    data = facts(2)
+    print(data)
+    sid = get_session_ids()
+    print((sid))
