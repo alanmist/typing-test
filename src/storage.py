@@ -17,7 +17,8 @@ def db_init():
     mode TEXT NOT NULL,
     duration INTEGER NOT NULL,
     passage_start INTEGER NOT NULL,
-    passage_length INTEGER NOT NULL);
+    passage_length INTEGER NOT NULL,
+    end_reason TEXT);
     CREATE TABLE IF NOT EXISTS events(
     event_id INTEGER PRIMARY KEY,
     session_id INTEGER NOT NULL,
@@ -37,14 +38,16 @@ def db_init():
         conn.commit()
 
 
-def insert_summary(started_at, mode, duration, passage_start, passage_length):
+def insert_summary(
+    started_at, mode, duration, passage_start, passage_length, end_reason=None
+):
     try:
         with closing(get_connection()) as conn:
             cursor = conn.cursor()
 
             cursor.execute(
-                "INSERT INTO summary(started_at,mode,duration,passage_start,passage_length) VALUES(?,?,?,?,?)",
-                (started_at, mode, duration, passage_start, passage_length),
+                "INSERT INTO summary(started_at,mode,duration,passage_start,passage_length,end_reason) VALUES(?,?,?,?,?,?)",
+                (started_at, mode, duration, passage_start, passage_length, end_reason),
             )
             summary_session_id = cursor.lastrowid
 
@@ -91,6 +94,22 @@ def update_duration(session_id, duration):
             return True
 
 
+def update_end_reason(session_id, end_reason):
+    with closing(get_connection()) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "UPDATE summary SET end_reason=? WHERE session_id=?",
+            (end_reason, session_id),
+        )
+
+        if cursor.rowcount == 0:
+            conn.rollback()
+            return False
+        else:
+            conn.commit()
+            return True
+
+
 def facts(
     session_id=None,
 ) -> dict | None:
@@ -115,6 +134,11 @@ def facts(
             if summary_data is None:
                 return
             data["mode"], data["summary_duration"] = summary_data
+            cur.execute(
+                "SELECT end_reason FROM summary WHERE session_id=?", (session_id,)
+            )
+            end_reason = cur.fetchone()[0]
+            data["end_reason"] = end_reason
 
             cur.execute(
                 "SELECT MAX(timestamp) FROM events WHERE session_id=?", (session_id,)

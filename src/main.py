@@ -9,150 +9,176 @@ import text_generator
 import os
 import signal
 import time
-
-storage.db_init()
-passage_length = 200
-passage, start, length = text_generator.get_passage(passage_length)
-
-started_at = datetime.now().strftime("%Y-%m-%d %H:%M")
-set_test_duration = 60
-set_test_mode = "timed"
-if set_test_mode == "timed":
-    duration = set_test_duration
-    session_id = storage.insert_summary(
-        started_at, set_test_mode, set_test_duration, start, length
-    )
-else:
-    duration = -1
-    session_id = storage.insert_summary(
-        started_at, set_test_mode, duration, start, length
-    )  # -1 as place holder.
-
-position = 0
-terminal.setup_screen()
-terminal.text_render(passage)
-verdicts = []
+import sys
 
 
-width = os.get_terminal_size().columns
-resize = False
-need_repaint = False
-last_signal_time = time.time()
+def main():
+    command = sys.argv[1] if len(sys.argv) > 1 else ""
 
+    if command == "test":
 
-def handel_resize(signum, frame):
-    global last_signal_time, resize
-    resize = True
-    last_signal_time = time.time()
+        storage.db_init()
+        passage_length = 200
+        passage, start, length = text_generator.get_passage(passage_length)
 
-
-signal.signal(signal.SIGWINCH, handel_resize)
-
-start_time = None
-
-try:
-
-    while position < len(passage):
-
-        keystroke, key_event, timestamps_value = capture.key_press(0.05)
-        if start_time is None and key_event == "char":
-            start_time = timestamps_value
-
-        if (
-            set_test_mode == "timed"
-            and start_time is not None
-            and (time.perf_counter() - start_time) >= set_test_duration
-        ):
-            break
-        if resize:
-
-            if time.time() - last_signal_time > 0.2:
-                new_width = os.get_terminal_size().columns
-
-                if new_width != width:
-                    width = new_width
-                    terminal.clear_screen()
-                    terminal.text_render(passage)
-                    need_repaint = True
-                    resize = False
-
-        if key_event == "char":
-            assert start_time is not None
-
-            row = (position // width) + 1
-            col = (position % width) + 1
-            correct = logic.correctness(keystroke, passage[position])
-            terminal.char_painter(passage[position], row, col, correct)
-
-            timestamps = int((timestamps_value - start_time) * 1000)
-
-            storage.insert_event(
-                session_id, position, keystroke, key_event, correct, timestamps
+        started_at = datetime.now().strftime("%Y-%m-%d %H:%M")
+        set_test_duration = 60
+        set_test_mode = "timed"
+        end_reason = None
+        if set_test_mode == "timed":
+            duration = set_test_duration
+            session_id = storage.insert_summary(
+                started_at, set_test_mode, set_test_duration, start, length, end_reason
             )
-            position += 1
-            row = (position // width) + 1
-            col = (position % width) + 1
-            terminal.move_cursor(row, col)
-
-            verdicts.append(correct)
-
-        elif key_event == "edit" and position > 0:
-
-            position -= 1
-            row = (position // width) + 1
-            col = (position % width) + 1
-            terminal.char_painter(passage[position], row, col, None)
-            terminal.move_cursor(row, col)
-            assert (
-                start_time is not None
-            )  # already be set by the time an edit is stored.
-            timestamps = int((timestamps_value - start_time) * 1000)
-
-            storage.insert_event(
-                session_id, position, keystroke, key_event, None, timestamps
-            )
-            if len(verdicts) > 0:
-                verdicts.pop()
-
-        elif key_event == "quit":
-            break
-
-        elif key_event == "timeout" and need_repaint:
-
-            for i, verdict in enumerate(verdicts):
-                row = (i // width) + 1
-                col = (i % width) + 1
-                terminal.char_painter(passage[i], row, col, verdict)
-
-            row = (position // width) + 1
-            col = (position % width) + 1
-            terminal.move_cursor(row, col)
-            need_repaint = False
         else:
-            continue
-    if set_test_mode == "timed":
-        duration = set_test_duration
-    elif start_time is not None:
-        duration = int(time.perf_counter() - start_time)
-    else:
-        duration = 0
+            duration = -1
+            session_id = storage.insert_summary(
+                started_at, set_test_mode, duration, start, length, end_reason
+            )  # -1 as place holder.
+
+        position = 0
+        terminal.setup_screen()
+        terminal.text_render(passage)
+        verdicts = []
+
+        width = os.get_terminal_size().columns
+        resize = False
+        need_repaint = False
+        last_signal_time = time.time()
+
+        def handel_resize(signum, frame):
+            nonlocal last_signal_time, resize
+            resize = True
+            last_signal_time = time.time()
+
+        signal.signal(signal.SIGWINCH, handel_resize)
+
+        start_time = None
+
+        try:
+
+            while position < len(passage):
+
+                keystroke, key_event, timestamps_value = capture.key_press(0.05)
+                if start_time is None and key_event == "char":
+                    start_time = timestamps_value
+
+                if (
+                    set_test_mode == "timed"
+                    and start_time is not None
+                    and (time.perf_counter() - start_time) >= set_test_duration
+                ):
+                    end_reason = "limit"
+                    break
+
+                if resize:
+
+                    if time.time() - last_signal_time > 0.2:
+                        new_width = os.get_terminal_size().columns
+
+                        if new_width != width:
+                            width = new_width
+                            terminal.clear_screen()
+                            terminal.text_render(passage)
+                            need_repaint = True
+                            resize = False
+
+                if key_event == "char":
+                    assert start_time is not None
+
+                    row = (position // width) + 1
+                    col = (position % width) + 1
+                    correct = logic.correctness(keystroke, passage[position])
+                    terminal.char_painter(passage[position], row, col, correct)
+
+                    timestamps = int((timestamps_value - start_time) * 1000)
+
+                    storage.insert_event(
+                        session_id, position, keystroke, key_event, correct, timestamps
+                    )
+                    position += 1
+                    row = (position // width) + 1
+                    col = (position % width) + 1
+                    terminal.move_cursor(row, col)
+
+                    verdicts.append(correct)
+
+                elif key_event == "edit" and position > 0:
+
+                    position -= 1
+                    row = (position // width) + 1
+                    col = (position % width) + 1
+                    terminal.char_painter(passage[position], row, col, None)
+                    terminal.move_cursor(row, col)
+                    assert (
+                        start_time is not None
+                    )  # already be set by the time an edit is stored.
+                    timestamps = int((timestamps_value - start_time) * 1000)
+
+                    storage.insert_event(
+                        session_id, position, keystroke, key_event, None, timestamps
+                    )
+                    if len(verdicts) > 0:
+                        verdicts.pop()
+
+                elif key_event == "quit":
+                    end_reason = "quit"
+                    break
+
+                elif key_event == "timeout" and need_repaint:
+
+                    for i, verdict in enumerate(verdicts):
+                        row = (i // width) + 1
+                        col = (i % width) + 1
+                        terminal.char_painter(passage[i], row, col, verdict)
+
+                    row = (position // width) + 1
+                    col = (position % width) + 1
+                    terminal.move_cursor(row, col)
+                    need_repaint = False
+
+                    continue
+            else:
+                end_reason = "completed"
+            if set_test_mode == "timed":
+                duration = set_test_duration
+            elif start_time is not None:
+                duration = int(time.perf_counter() - start_time)
+            else:
+                duration = 0
+
+        finally:
+            terminal.restore_screen()
+            storage.update_duration(session_id, duration)
+            storage.update_end_reason(session_id, end_reason)
+
+        facts = storage.facts(session_id)
+        if facts is None:
+            print("Test is canceled, no metrics can be given")
+        else:
+            metrics = logic.compute(facts)
+            if metrics is None:
+                print("The Test has too little data to give anything")
+            else:
+                print(f"Session_id {metrics['session_id']}")
+                print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
+                print(f"CPM {round(metrics['cpm'])}")
+                print(f"Raw_WPM {round(metrics['raw_wpm'])}")
+                print(f"Net_Accuracy {(metrics['net_accuracy']):.1f}%")
+                print(f"Net_WPM {round(metrics['net_wpm'])}")
+
+    if command == "stats":
+        test_reading = {}
+
+        ids = storage.get_session_ids()
+        for i in ids:
+            test_data = storage.facts(i)
+            if test_data is not None:
+                test_stats = logic.compute(test_data)
+                test_reading[f"test_stats {i}"] = test_stats
+
+        print(test_reading)
 
 
-finally:
-    terminal.restore_screen()
-    storage.update_duration(session_id, duration)
-
-facts = storage.facts(session_id)
-if facts is None:
-    print("Test is canceled, no metrics can be given")
-else:
-    metrics = logic.compute(facts)
-    if metrics is None:
-        print("The Test has too little data to give anything")
-    else:
-        print(f"Session_id {metrics['session_id']}")
-        print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
-        print(f"CPM {round(metrics['cpm'])}")
-        print(f"Raw_WPM {round(metrics['raw_wpm'])}")
-        print(f"Net_Accuracy {(metrics['net_accuracy']):.1f}%")
-        print(f"Net_WPM {round(metrics['net_wpm'])}")
+if __name__ == "__main__":
+    main()
