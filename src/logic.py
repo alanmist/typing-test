@@ -12,6 +12,9 @@ def compute(facts):
     metrics = {}
     metrics["session_id"] = facts["session_id"]
     if facts["mode"] == "timed":
+        if facts["end_reason"] != "limit":
+            return
+
         minutes = facts["summary_duration"] / 60
     elif facts["duration_ms"] == 0:
         return None
@@ -19,6 +22,7 @@ def compute(facts):
         minutes = facts["duration_ms"] / 60000
     if facts["position_reach"] == 0:
         return None
+
     raw_accuracy = (facts["correct_keystroke"] / facts["total_keystroke"]) * 100
     metrics["raw_accuracy"] = raw_accuracy
 
