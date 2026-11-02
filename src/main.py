@@ -158,14 +158,14 @@ def main():
         else:
             metrics = logic.compute(facts)
             if metrics is None:
-                print("The Test has too little data to give anything")
+                print("This Test can't be scored")
             else:
-                print(f"Session_id {metrics['session_id']}")
+                print(f"Session id {metrics['session_id']}")
                 print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
                 print(f"CPM {round(metrics['cpm'])}")
-                print(f"Raw_WPM {round(metrics['raw_wpm'])}")
-                print(f"Net_Accuracy {(metrics['net_accuracy']):.1f}%")
-                print(f"Net_WPM {round(metrics['net_wpm'])}")
+                print(f"Raw WPM {round(metrics['raw_wpm'])}")
+                print(f"Net Accuracy {(metrics['net_accuracy']):.1f}%")
+                print(f"Net WPM {round(metrics['net_wpm'])}")
 
     if command == "stats":
         test_reading = {}
@@ -174,10 +174,20 @@ def main():
         for i in ids:
             test_data = storage.facts(i)
             if test_data is not None:
-                test_stats = logic.compute(test_data)
-                test_reading[f"test_stats {i}"] = test_stats
 
-        print(test_reading)
+                test_reading[f"{i}"] = test_data
+        test_mode = "page"
+        avg = logic.average(ids, test_reading, test_mode)
+        if avg is None:
+            print("There is no test")
+        else:
+            print(f"Test Mode {test_mode}")
+            print(f"Total Test Taken {avg['total_test']}")
+            print(f"Average Raw Accuracy {avg['avg_raw_acc']:.1f}%")
+            print(f"Average CPM {avg['avg_cpm']:.1f}")
+            print(f"Average Raw WPM {round(avg['avg_raw_wpm'])}")
+            print(f"Average Net Accuracy {avg['avg_net_accuracy']:.1f}%")
+            print(f"Average Net WPM {round(avg['avg_net_wpm'])}")
 
 
 if __name__ == "__main__":
