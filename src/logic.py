@@ -36,3 +36,43 @@ def compute(facts):
     metrics["net_wpm"] = net_wpm
 
     return metrics
+
+
+def average(ids, test_reading, test_mode):
+    allow_reason = ["limit", "completed"]
+    total_raw_accuracy = 0
+    total_cpm = 0
+    total_raw_wpm = 0
+    total_net_accuracy = 0
+    total_net_wpm = 0
+    total_test = 0
+    avg = {}
+    for i in ids:
+        test = test_reading.get(f"{i}")
+        if test and test.get("mode") == test_mode:
+            if test.get("end_reason") in allow_reason:
+
+                test_data = compute(test)
+                if test_data is not None:
+                    total_raw_accuracy += test_data["raw_accuracy"]
+                    total_cpm += test_data["cpm"]
+                    total_raw_wpm += test_data["raw_wpm"]
+                    total_net_accuracy += test_data["net_accuracy"]
+                    total_net_wpm += test_data["net_wpm"]
+                    total_test += 1
+    if total_test == 0:
+        return None
+
+    avg_raw_acc = total_raw_accuracy / total_test
+    avg["avg_raw_acc"] = avg_raw_acc
+    avg_cpm = total_cpm / total_test
+    avg["avg_cpm"] = avg_cpm
+    avg_raw_wpm = total_raw_wpm / total_test
+    avg["avg_raw_wpm"] = avg_raw_wpm
+    avg_net_accuracy = total_net_accuracy / total_test
+    avg["avg_net_accuracy"] = avg_net_accuracy
+    avg_net_wpm = total_net_wpm / total_test
+    avg["avg_net_wpm"] = avg_net_wpm
+    avg["total_test"] = total_test
+
+    return avg
