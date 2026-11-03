@@ -9,21 +9,40 @@ import text_generator
 import os
 import signal
 import time
-import sys
+import parser
+
+
+def print_session_reading(session_id):
+
+    facts = storage.facts(session_id)
+    if facts is None:
+        print("Test does not exist")
+    else:
+        metrics = logic.compute(facts)
+        if metrics is None:
+            print("This Test can't be scored")
+        else:
+            print("\n" + "=" * 30)
+            print(f"Session id {metrics['session_id']}")
+            print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
+            print(f"CPM {round(metrics['cpm'])}")
+            print(f"Raw WPM {round(metrics['raw_wpm'])}")
+            print(f"Net Accuracy {(metrics['net_accuracy']):.1f}%")
+            print(f"Net WPM {round(metrics['net_wpm'])}")
+            print("=" * 30 + "\n")
 
 
 def main():
-    command = sys.argv[1] if len(sys.argv) > 1 else ""
-
-    if command == "test":
+    parser_command = parser.run()
+    if parser_command.command == "test":
 
         storage.db_init()
         passage_length = 200
         passage, start, length = text_generator.get_passage(passage_length)
 
         started_at = datetime.now().strftime("%Y-%m-%d %H:%M")
-        set_test_duration = 60
-        set_test_mode = "timed"
+        set_test_duration = parser_command.duration
+        set_test_mode = parser_command.mode
         end_reason = None
         if set_test_mode == "timed":
             duration = set_test_duration
@@ -152,22 +171,11 @@ def main():
             storage.update_duration(session_id, duration)
             storage.update_end_reason(session_id, end_reason)
 
-        facts = storage.facts(session_id)
-        if facts is None:
-            print("Test is canceled, no metrics can be given")
-        else:
-            metrics = logic.compute(facts)
-            if metrics is None:
-                print("This Test can't be scored")
-            else:
-                print(f"Session id {metrics['session_id']}")
-                print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
-                print(f"CPM {round(metrics['cpm'])}")
-                print(f"Raw WPM {round(metrics['raw_wpm'])}")
-                print(f"Net Accuracy {(metrics['net_accuracy']):.1f}%")
-                print(f"Net WPM {round(metrics['net_wpm'])}")
+        print_session_reading(session_id)
+    if parser_command.command == "show":
+        print_session_reading(parser_command.id)
 
-    if command == "stats":
+    if parser_command.command == "stats":
         test_reading = {}
 
         ids = storage.get_session_ids()
@@ -176,7 +184,7 @@ def main():
             if test_data is not None:
 
                 test_reading[f"{i}"] = test_data
-        test_mode = "page"
+        test_mode = parser_command.mode
         avg = logic.average(ids, test_reading, test_mode)
         if avg is None:
             print("There is no test")
