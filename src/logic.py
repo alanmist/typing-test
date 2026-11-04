@@ -1,5 +1,9 @@
 """Pure comparator: given the pressed key and the expected character, decide correct/incorrect. Holds no state, computes no metrics."""
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 
 def correctness(typed_char, expected_char):
     if typed_char == expected_char:

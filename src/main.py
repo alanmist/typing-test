@@ -10,6 +10,10 @@ import os
 import signal
 import time
 import parser
+import logging_setup
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def print_session_reading(session_id):
@@ -33,10 +37,12 @@ def print_session_reading(session_id):
 
 
 def main():
+    logging_setup.setup_logging()
     parser_command = parser.run()
     if parser_command.command == "test":
 
         storage.db_init()
+
         passage_length = 200
         passage, start, length = text_generator.get_passage(passage_length)
 
@@ -49,11 +55,17 @@ def main():
             session_id = storage.insert_summary(
                 started_at, set_test_mode, set_test_duration, start, length, end_reason
             )
+            logger.info(
+                f"Test Starting session_id {session_id} with mode {set_test_mode} duration {set_test_duration}"
+            )
         else:
             duration = -1
             session_id = storage.insert_summary(
                 started_at, set_test_mode, duration, start, length, end_reason
             )  # -1 as place holder.
+            logger.info(
+                f"Test Starting session_id {session_id} with mode {set_test_mode} duration {duration}"
+            )
 
         position = 0
         terminal.setup_screen()
@@ -145,6 +157,7 @@ def main():
                     break
 
                 elif key_event == "timeout" and need_repaint:
+                    logger.info("terminal size has change")
 
                     for i, verdict in enumerate(verdicts):
                         row = (i // width) + 1
@@ -165,17 +178,26 @@ def main():
                 duration = int(time.perf_counter() - start_time)
             else:
                 duration = 0
-
         finally:
             terminal.restore_screen()
-            storage.update_duration(session_id, duration)
-            storage.update_end_reason(session_id, end_reason)
+            update = storage.update_duration(session_id, duration)
+            if update is False:
+
+                logger.error(f"duration not updated: no summary row for {session_id}")
+            update_reason = storage.update_end_reason(session_id, end_reason)
+            if update_reason is False:
+                logger.error(
+                    f"end_reason is not update: no summary row for {session_id}"
+                )
+            logger.info(f"Test {session_id} end because of {end_reason} at {duration}")
 
         print_session_reading(session_id)
     if parser_command.command == "show":
+        logger.info(f"test result checking ")
         print_session_reading(parser_command.id)
 
     if parser_command.command == "stats":
+        logger.info(f"test stats checking{parser_command.mode}")
         test_reading = {}
 
         ids = storage.get_session_ids()

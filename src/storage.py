@@ -2,6 +2,9 @@
 
 import sqlite3
 from contextlib import closing
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def get_connection():
@@ -29,13 +32,17 @@ def db_init():
     timestamp INTEGER NOT NULL,
     FOREIGN KEY(session_id) REFERENCES summary(session_id)
     );"""
+    try:
 
-    with closing(get_connection()) as conn:
-        cursor = conn.cursor()
+        with closing(get_connection()) as conn:
+            cursor = conn.cursor()
 
-        cursor.executescript(sql_statement)
+            cursor.executescript(sql_statement)
 
-        conn.commit()
+            conn.commit()
+    except sqlite3.Error:
+        logger.exception("db_init: creating tables failed")
+        raise
 
 
 def insert_summary(
@@ -54,10 +61,9 @@ def insert_summary(
             conn.commit()
 
             return summary_session_id
-    except sqlite3.IntegrityError:
-        raise
-    except sqlite3.OperationalError as e:
-        # this is the logger part
+
+    except sqlite3.Error:
+        logger.exception("insert_summary: didn't insert anything")
         raise
 
 
@@ -71,43 +77,52 @@ def insert_event(session_id, position, key_pressed, event_type, correct, timesta
             )
             conn.commit()
 
-    except sqlite3.IntegrityError:
-        raise
-    except sqlite3.OperationalError as e:
-        # this is the logger part
+    except sqlite3.Error:
+        logger.exception("insert_event: didn't insert anything")
         raise
 
 
 def update_duration(session_id, duration):
+    try:
 
-    with closing(get_connection()) as conn:
-        cursor = conn.cursor()
+        with closing(get_connection()) as conn:
+            cursor = conn.cursor()
 
-        cursor.execute(
-            "UPDATE summary SET duration=? WHERE session_id=?", (duration, session_id)
-        )
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return False
-        else:
-            conn.commit()
-            return True
+            cursor.execute(
+                "UPDATE summary SET duration=? WHERE session_id=?",
+                (duration, session_id),
+            )
+            if cursor.rowcount == 0:
+                conn.rollback()
+                return False
+            else:
+                conn.commit()
+                return True
+    except sqlite3.Error:
+        logger.exception("update_duration: didn't able to update")
+        raise
 
 
 def update_end_reason(session_id, end_reason):
-    with closing(get_connection()) as conn:
-        cursor = conn.cursor()
-        cursor.execute(
-            "UPDATE summary SET end_reason=? WHERE session_id=?",
-            (end_reason, session_id),
-        )
 
-        if cursor.rowcount == 0:
-            conn.rollback()
-            return False
-        else:
-            conn.commit()
-            return True
+    try:
+
+        with closing(get_connection()) as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE summary SET end_reason=? WHERE session_id=?",
+                (end_reason, session_id),
+            )
+
+            if cursor.rowcount == 0:
+                conn.rollback()
+                return False
+            else:
+                conn.commit()
+                return True
+    except sqlite3.Error:
+        logger.exception("update_end_reason: didn't able to update")
+        raise
 
 
 def facts(
@@ -203,19 +218,25 @@ def facts(
 
         return data
 
-    except sqlite3.OperationalError:
+    except sqlite3.Error:
+        logger.exception("facts: din't give anything")
         raise
 
 
 def get_session_ids():
-    with closing(get_connection()) as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT session_id FROM summary ORDER BY session_id")
+    try:
 
-        sids = cur.fetchall()
-        session_ids = [row[0] for row in sids]
+        with closing(get_connection()) as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT session_id FROM summary ORDER BY session_id")
 
-    return session_ids
+            sids = cur.fetchall()
+            session_ids = [row[0] for row in sids]
+
+        return session_ids
+    except sqlite3.Error:
+        logger.exception("get_session_ids:didn't get any sid")
+        raise
 
 
 if __name__ == "__main__":
