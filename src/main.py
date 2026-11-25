@@ -20,7 +20,7 @@ def print_session_reading(session_id):
 
     facts = storage.facts(session_id)
     if facts is None:
-        print("Test does not exist")
+        print("No data for this test")
     else:
         metrics = logic.compute(facts)
         if metrics is None:
@@ -190,12 +190,12 @@ def main():
                     f"end_reason is not update: no summary row for {session_id}"
                 )
             logger.info(f"Test {session_id} end because of {end_reason} at {duration}")
-
+        # -----------------------------------------------------------------------------------
         print_session_reading(session_id)
     if parser_command.command == "show":
         logger.info(f"test result checking ")
         print_session_reading(parser_command.id)
-
+    # ----------------------------------------------------------------------------------------
     if parser_command.command == "stats":
         logger.info(f"test stats checking{parser_command.mode}")
         test_reading = {}
