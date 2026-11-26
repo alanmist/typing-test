@@ -5,9 +5,6 @@ import termios
 import tty
 import time
 import select
-import logging
-
-logger = logging.getLogger(__name__)
 
 
 def key_press(timeout):

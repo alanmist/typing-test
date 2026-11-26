@@ -4,9 +4,7 @@ This module is a stateless renderer. It does not track typing position, evaluate
 """
 
 import sys
-import logging
 
-logger = logging.getLogger(__name__)
 
 COLOURS = {None: "90", 1: "32", 0: "31"}
 
