@@ -29,7 +29,7 @@ def print_session_reading(session_id):
             print("\n" + "=" * 30)
             print(f"Session id {metrics['session_id']}")
             print(f"Raw Accuracy {(metrics['raw_accuracy']):.1f}% ")
-            print(f"CPM {round(metrics['cpm'])}")
+            print(f"CPM {metrics['cpm']:.1f}")
             print(f"Raw WPM {round(metrics['raw_wpm'])}")
             print(f"Net Accuracy {(metrics['net_accuracy']):.1f}%")
             print(f"Net WPM {round(metrics['net_wpm'])}")
@@ -206,7 +206,7 @@ def main():
 
     # ----------------------------------------------------------------------------------------
     if parser_command.command == "stats":
-        logger.info(f"test stats checking{parser_command.mode}")
+        logger.info(f"test stats checking {parser_command.mode}")
         test_reading = {}
 
         ids = storage.get_session_ids()
@@ -218,7 +218,7 @@ def main():
         test_mode = parser_command.mode
         avg = logic.average(ids, test_reading, test_mode)
         if avg is None:
-            print("There is no test")
+            print(f"There is no {test_mode} test yet")
         else:
             print(f"Test Mode {test_mode}")
             print(f"Total Test Taken {avg['total_test']}")
