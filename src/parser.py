@@ -16,7 +16,7 @@ def positive_value(value):
 
 def run():
     parser = argparse.ArgumentParser(
-        prog="Typing-Test_Command",
+        prog="Typing-Test",
         description="A terminal typing test that records every keystroke. "
         "Use 'test' to take a test (timed or page mode), "
         "'stats' to see your average speed and accuracy for one mode, "
@@ -26,9 +26,7 @@ def run():
         title="subcommand", dest="command", required=True
     )
 
-    subparsers_run_test = subparsers.add_parser(
-        "test", help="with this user can run the typing test"
-    )
+    subparsers_run_test = subparsers.add_parser("test", help="Take a typing test")
 
     subparsers_run_test.add_argument(
         "-m", "--mode", type=str, choices=["timed", "page"], default="timed"
@@ -38,13 +36,15 @@ def run():
     )
 
     subparsers_get_stats = subparsers.add_parser(
-        "stats", help="View your typing statistics"
+        "stats", help="View your average stats for one mode"
     )
     subparsers_get_stats.add_argument(
         "-m", "--mode", type=str, choices=["timed", "page"], default="timed"
     )
 
-    subparsers_show = subparsers.add_parser("show", help="View previous test")
+    subparsers_show = subparsers.add_parser(
+        "show", help="View previous test (latest if no --id)"
+    )
 
     subparsers_show.add_argument("--id", type=positive_value, default=None)
 
