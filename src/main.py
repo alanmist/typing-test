@@ -186,15 +186,24 @@ def main():
                 logger.error(f"duration not updated: no summary row for {session_id}")
             update_reason = storage.update_end_reason(session_id, end_reason)
             if update_reason is False:
+
                 logger.error(
                     f"end_reason is not update: no summary row for {session_id}"
                 )
-            logger.info(f"Test {session_id} end because of {end_reason} at {duration}")
-        # -----------------------------------------------------------------------------------
+            if start_time is None:
+                logger.info(f"Test {session_id} end before the test began")
+            else:
+                elapsed = int(time.perf_counter() - start_time)
+                logger.info(
+                    f"Test {session_id} end because of {end_reason} at {elapsed} second"
+                )
         print_session_reading(session_id)
+        # -----------------------------------------------------------------------------------
+
     if parser_command.command == "show":
         logger.info(f"test result checking ")
         print_session_reading(parser_command.id)
+
     # ----------------------------------------------------------------------------------------
     if parser_command.command == "stats":
         logger.info(f"test stats checking{parser_command.mode}")
