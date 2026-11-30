@@ -142,18 +142,13 @@ def facts(
                 return
 
             cur.execute(
-                "SELECT mode,duration FROM summary WHERE session_id=?",
+                "SELECT mode,end_reason,duration FROM summary WHERE session_id=?",
                 (session_id,),
             )
             summary_data = cur.fetchone()
             if summary_data is None:
                 return
-            data["mode"], data["summary_duration"] = summary_data
-            cur.execute(
-                "SELECT end_reason FROM summary WHERE session_id=?", (session_id,)
-            )
-            end_reason = cur.fetchone()[0]
-            data["end_reason"] = end_reason
+            data["mode"], data["end_reason"], data["summary_duration"] = summary_data
 
             cur.execute(
                 "SELECT MAX(timestamp) FROM events WHERE session_id=?", (session_id,)
@@ -219,7 +214,7 @@ def facts(
         return data
 
     except sqlite3.Error:
-        logger.exception("facts: din't give anything")
+        logger.exception("facts: didn't give anything")
         raise
 
 
