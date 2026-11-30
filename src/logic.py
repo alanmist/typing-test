@@ -39,6 +39,10 @@ def compute(facts):
 
 
 def average(ids, test_reading, test_mode):
+    # Mode-blind on purpose: correct only because (1) compute() rejects timed
+    # tests that didn't end on "limit", and (2) page tests never end on "limit".
+    # If either changes, replace this with a per-mode mapping
+    # ({"timed": "limit", "page": "completed"}) checked against the test's mode.
     allow_reason = ["limit", "completed"]
     total_raw_accuracy = 0
     total_cpm = 0
