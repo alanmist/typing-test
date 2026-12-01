@@ -1,9 +1,11 @@
 """logging setup"""
 
 import logging.config
+import filepath
 
 
 def setup_logging():
+    log_path = filepath.LOG_PATH
     LOGGER_CONFIG = {
         "version": 1,
         "disable_existing_loggers": False,
@@ -17,7 +19,7 @@ def setup_logging():
                 "class": "logging.handlers.RotatingFileHandler",
                 "level": "INFO",
                 "formatter": "standard",
-                "filename": "typing_test.log",
+                "filename": str(log_path),
                 "maxBytes": 2097152,
                 "backupCount": 2,
             },

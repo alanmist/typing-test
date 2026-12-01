@@ -2,14 +2,16 @@
 
 import random
 import logging
-logger=logging.getLogger(__name__)
+import filepath
 
-FILE_PATH = "/home/alanmist/Deliverable/Typing_test/src/pg1661.txt"
+logger = logging.getLogger(__name__)
+
+FILE_PATH = filepath.BOOK_PATH
 
 
 def get_passage(target_length):
     try:
-            
+
         with open(FILE_PATH, "r", encoding="utf-8") as file:
             # start = WORD index (not char). Fragile to re-tokenization — acceptable for v1.
             # v2 (mistakes-per-word, needs DSA): convert to char offset or re-derive.

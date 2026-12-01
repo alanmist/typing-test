@@ -3,12 +3,13 @@
 import sqlite3
 from contextlib import closing
 import logging
+import filepath
 
 logger = logging.getLogger(__name__)
 
 
 def get_connection():
-    conn = sqlite3.connect("database.db")
+    conn = sqlite3.connect(filepath.DB_PATH)
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
