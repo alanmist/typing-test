@@ -6,7 +6,7 @@ import os
 SRC_DIR = Path(__file__).resolve().parent
 
 PROJECT_ROOT = SRC_DIR.parent
-BOOK_PATH = SRC_DIR / "pg1661.txt"
+BOOK_PATH = SRC_DIR / "moby.txt"
 
 APP_NAME = "typing_test"
 xdg_data_home = os.environ.get("XDG_DATA_HOME")
