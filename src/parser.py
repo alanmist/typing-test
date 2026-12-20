@@ -11,7 +11,7 @@ def positive_value(value):
     return duration
 
 
-def run():
+def run(args=None):
     parser = argparse.ArgumentParser(
         prog="Typing-Test",
         description="A terminal typing test that records every keystroke. "
@@ -45,6 +45,6 @@ def run():
 
     subparsers_show.add_argument("--id", type=positive_value, default=None)
 
-    args = parser.parse_args()
+    argsv = parser.parse_args(args)
 
-    return args
+    return argsv
