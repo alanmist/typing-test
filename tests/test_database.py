@@ -99,3 +99,39 @@ def test_fail_no_event_fact(db):
     storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
     result = storage.facts(1)
     assert result is None
+
+
+def test_defualt_to_latest(db):
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_event(2, 0, "k", "char", 0, 0)
+    storage.insert_event(2, 0, "backspace", "edit", None, 100)
+    storage.insert_event(2, 0, "j", "char", 1, 200)
+    result = storage.facts()
+    assert result == {
+        "session_id": 2,
+        "mode": "timed",
+        "end_reason": "limit",
+        "summary_duration": 60,
+        "duration_ms": 200,
+        "total_keystroke": 2,
+        "position_reach": 1,
+        "total_correct_key": 1,
+        "incorrect_key": 0,
+        "correct_keystroke": 1,
+    }
+
+
+def test_faild_deaflt_reading(db):
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_event(1, 0, "k", "char", 0, 0)
+    storage.insert_event(1, 0, "backspace", "edit", None, 100)
+    storage.insert_event(1, 0, "j", "char", 1, 200)
+    result = storage.facts()
+    assert result is None
+
+
+def test_faild_no_base(db):
+    result = storage.facts()
+    assert result is None
