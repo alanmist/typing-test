@@ -26,6 +26,7 @@ def test_duration_arg():
 def test_show_arg():
     args = run(["show"])
     assert args.command == "show"
+    assert args.id is None
 
 
 def test_show_id_arg():
@@ -44,3 +45,18 @@ def test_stats_page_args():
     args = run(["stats", "-m", "page"])
     assert args.command == "stats"
     assert args.mode == "page"
+
+
+def test_invalid_choice_subcomand(capsys):
+    with pytest.raises(SystemExit):
+        run(["test", "-m", "banana"])
+
+    capture = capsys.readouterr()
+    assert " argument -m/--mode" in capture.err
+
+
+def test_invalid_time_subcomand(capsys):
+    with pytest.raises(SystemExit):
+        run(["test", "-d", "0"])
+    capture = capsys.readouterr()
+    assert "argument -d/--duration" in capture.err
