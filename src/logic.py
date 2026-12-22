@@ -33,6 +33,8 @@ def compute(facts):
     net_accuracy = (facts["total_correct_key"] / facts["position_reach"]) * 100
     metrics["net_accuracy"] = net_accuracy
     net_wpm = raw_wpm - (facts["incorrect_key"] / minutes)
+    if net_wpm < 0:
+        net_wpm = 0
     metrics["net_wpm"] = net_wpm
 
     return metrics

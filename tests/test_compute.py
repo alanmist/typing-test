@@ -139,3 +139,26 @@ def test_page_mode_0_duration():
     }
     result = compute(facts)
     assert result is None
+
+
+def test_net_wpm():
+    facts = {
+        "session_id": 9,
+        "mode": "timed",
+        "end_reason": "limit",
+        "summary_duration": 5,
+        "duration_ms": 4772,
+        "total_keystroke": 24,
+        "position_reach": 24,
+        "total_correct_key": 2,
+        "incorrect_key": 22,
+        "correct_keystroke": 2,
+    }
+    result = compute(facts)
+    assert result is not None
+    assert result["session_id"] == 9
+    assert result["raw_accuracy"] == pytest.approx(8.333333333332)
+    assert result["cpm"] == pytest.approx(288)
+    assert result["raw_wpm"] == pytest.approx(57.6)
+    assert result["net_accuracy"] == pytest.approx(8.33333333332)
+    assert result["net_wpm"] == pytest.approx(0)
