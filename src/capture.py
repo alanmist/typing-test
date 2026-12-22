@@ -56,11 +56,3 @@ def key_press(timeout):
 
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
-
-
-if __name__ == "__main__":
-
-    print("press any key")
-
-    key = key_press(0.2)
-    print(f"You press {key}")

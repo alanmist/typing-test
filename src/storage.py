@@ -233,11 +233,3 @@ def get_session_ids():
     except sqlite3.Error:
         logger.exception("get_session_ids:didn't get any sid")
         raise
-
-
-if __name__ == "__main__":
-    db_init()
-    data = facts(2)
-    print(data)
-    sid = get_session_ids()
-    print((sid))
