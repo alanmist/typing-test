@@ -38,10 +38,12 @@ def print_session_reading(session_id):
 
 def main():
     logging_setup.setup_logging()
-    parser_command = parser.run()
-    if parser_command.command == "test":
 
-        storage.db_init()
+    parser_command = parser.run()
+
+    storage.db_init()
+
+    if parser_command.command == "test":
 
         passage_length = 200
         passage, start, length = text_generator.get_passage(passage_length)
