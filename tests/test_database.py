@@ -155,3 +155,23 @@ def test_inncorrect(db):
         "incorrect_key": 1,
         "correct_keystroke": 0,
     }
+
+
+def test_reach(db):
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_event(1, 0, "k", "char", 0, 0)
+    storage.insert_event(1, 0, "backspace", "edit", None, 100)
+
+    result = storage.facts(1)
+    assert result == {
+        "session_id": 1,
+        "mode": "timed",
+        "end_reason": "limit",
+        "summary_duration": 60,
+        "duration_ms": 100,
+        "total_keystroke": 1,
+        "position_reach": 0,
+        "total_correct_key": 0,
+        "incorrect_key": 0,
+        "correct_keystroke": 0,
+    }
