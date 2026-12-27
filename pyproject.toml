@@ -7,3 +7,11 @@
 [tool.pytest.ini_options]
 testpaths=["tests"]
 pythonpath=["src"]
+
+[tool.coverage.run]
+omit = [
+    "src/main.py",
+    "src/capture.py",
+    "src/terminal.py",
+    "src/logging_setup.py",
+]
