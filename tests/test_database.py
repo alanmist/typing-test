@@ -135,3 +135,23 @@ def test_faild_deaflt_reading(db):
 def test_faild_no_base(db):
     result = storage.facts()
     assert result is None
+
+
+def test_inncorrect(db):
+    storage.insert_summary("20-12-2002", "timed", 60, 7909, 200, "limit")
+    storage.insert_event(1, 0, "k", "char", 0, 0)
+    storage.insert_event(1, 0, "backspace", "edit", None, 100)
+    storage.insert_event(1, 0, "j", "char", 0, 200)
+    result = storage.facts(1)
+    assert result == {
+        "session_id": 1,
+        "mode": "timed",
+        "end_reason": "limit",
+        "summary_duration": 60,
+        "duration_ms": 200,
+        "total_keystroke": 2,
+        "position_reach": 1,
+        "total_correct_key": 0,
+        "incorrect_key": 1,
+        "correct_keystroke": 0,
+    }
