@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 FILE_PATH = filepath.BOOK_PATH
 
 
-def get_passage(target_length):
+def get_passage(target_length: int) -> tuple[str, int, int]:
     try:
 
         with open(FILE_PATH, "r", encoding="utf-8") as file:

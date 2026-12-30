@@ -7,7 +7,7 @@ import time
 import select
 
 
-def key_press(timeout):
+def key_press(timeout: float) -> tuple[str | None, str, float]:
     """Wait up to timeout seconds for one keystroke and return its event.
 
     Returns (keystroke, event_type, timestamp):

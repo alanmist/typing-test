@@ -4,7 +4,7 @@ import logging.config
 import filepath
 
 
-def setup_logging():
+def setup_logging() -> None:
     log_path = filepath.LOG_PATH
     LOGGER_CONFIG = {
         "version": 1,

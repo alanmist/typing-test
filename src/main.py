@@ -12,11 +12,12 @@ import time
 import parser
 import logging_setup
 import logging
+from types import FrameType
 
 logger = logging.getLogger(__name__)
 
 
-def print_session_reading(session_id):
+def print_session_reading(session_id: int | None) -> None:
 
     facts = storage.facts(session_id)
     if facts is None:
@@ -36,7 +37,7 @@ def print_session_reading(session_id):
             print("=" * 30 + "\n")
 
 
-def main():
+def main() -> None:
     logging_setup.setup_logging()
 
     parser_command = parser.run()
@@ -69,6 +70,8 @@ def main():
                 f"Test Starting session_id {session_id} with mode {set_test_mode} duration {duration}"
             )
 
+        assert session_id is not None
+
         position = 0
         terminal.setup_screen()
         terminal.text_render(passage)
@@ -79,7 +82,7 @@ def main():
         need_repaint = False
         last_signal_time = time.time()
 
-        def handel_resize(signum, frame):
+        def handel_resize(signum: int, frame: FrameType | None) -> None:
             nonlocal last_signal_time, resize
             resize = True
             last_signal_time = time.time()
@@ -118,6 +121,7 @@ def main():
 
                 if key_event == "char":
                     assert start_time is not None
+                    assert keystroke is not None
 
                     row = (position // width) + 1
                     col = (position % width) + 1
@@ -146,6 +150,7 @@ def main():
                     assert (
                         start_time is not None
                     )  # already be set by the time an edit is stored.
+                    assert keystroke is not None
                     timestamps = int((timestamps_value - start_time) * 1000)
 
                     storage.insert_event(

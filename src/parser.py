@@ -1,9 +1,10 @@
 """argparse; defines and parses 'test'/stats' into a decision."""
 
 import argparse
+from collections.abc import Sequence
 
 
-def positive_value(value):
+def positive_value(value: str) -> int:
     duration = int(value)
 
     if duration < 1:
@@ -11,7 +12,7 @@ def positive_value(value):
     return duration
 
 
-def run(argv=None):
+def run(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="Typing-Test",
         description="A terminal typing test that records every keystroke. "

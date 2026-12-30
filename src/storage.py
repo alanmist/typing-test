@@ -4,17 +4,18 @@ import sqlite3
 from contextlib import closing
 import logging
 import filepath
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
 
-def get_connection():
+def get_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(filepath.DB_PATH)
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
-def db_init():
+def db_init() -> None:
     sql_statement = """ CREATE TABLE IF NOT EXISTS summary(
     session_id INTEGER PRIMARY KEY,
     started_at TEXT NOT NULL,
@@ -47,8 +48,13 @@ def db_init():
 
 
 def insert_summary(
-    started_at, mode, duration, passage_start, passage_length, end_reason=None
-):
+    started_at: str,
+    mode: str,
+    duration: int,
+    passage_start: int,
+    passage_length: int,
+    end_reason: str | None = None,
+) -> int | None:
     try:
         with closing(get_connection()) as conn:
             cursor = conn.cursor()
@@ -68,7 +74,14 @@ def insert_summary(
         raise
 
 
-def insert_event(session_id, position, key_pressed, event_type, correct, timestamp):
+def insert_event(
+    session_id: int,
+    position: int,
+    key_pressed: str,
+    event_type: str,
+    correct: int | None,
+    timestamp: int,
+) -> None:
     try:
         with closing(get_connection()) as conn:
             cursor = conn.cursor()
@@ -83,7 +96,7 @@ def insert_event(session_id, position, key_pressed, event_type, correct, timesta
         raise
 
 
-def update_duration(session_id, duration):
+def update_duration(session_id: int, duration: int) -> bool:
     try:
 
         with closing(get_connection()) as conn:
@@ -104,7 +117,7 @@ def update_duration(session_id, duration):
         raise
 
 
-def update_end_reason(session_id, end_reason):
+def update_end_reason(session_id: int, end_reason: str | None) -> bool:
 
     try:
 
@@ -127,8 +140,8 @@ def update_end_reason(session_id, end_reason):
 
 
 def facts(
-    session_id=None,
-) -> dict | None:
+    session_id: int | None = None,
+) -> dict[str, Any] | None:
     """Return the raw counts for one session, or None if there is no data.
 
     With no session_id, the latest session is used.
@@ -148,7 +161,7 @@ def facts(
                 data["session_id"] = session_id
 
             if session_id is None:
-                return
+                return None
 
             cur.execute(
                 "SELECT mode,end_reason,duration FROM summary WHERE session_id=?",
@@ -156,7 +169,7 @@ def facts(
             )
             summary_data = cur.fetchone()
             if summary_data is None:
-                return
+                return None
             data["mode"], data["end_reason"], data["summary_duration"] = summary_data
 
             cur.execute(
@@ -166,7 +179,7 @@ def facts(
             data["duration_ms"] = duration_ms
 
             if duration_ms is None:
-                return
+                return None
 
             cur.execute(
                 "SELECT COUNT(*) FROM events WHERE session_id=? AND event_type=?",
@@ -227,7 +240,7 @@ def facts(
         raise
 
 
-def get_session_ids():
+def get_session_ids() -> list[int]:
     try:
 
         with closing(get_connection()) as conn:

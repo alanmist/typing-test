@@ -1,19 +1,21 @@
 """Pure comparator: given the pressed key and the expected character, decide correct/incorrect. Holds no state, computes no metrics."""
 
+from typing import Any
 
-def correctness(typed_char, expected_char):
+
+def correctness(typed_char: str, expected_char: str) -> int:
     if typed_char == expected_char:
         return 1
     else:
         return 0
 
 
-def compute(facts):
+def compute(facts: dict[str, Any]) -> dict[str, Any] | None:
     metrics = {}
     metrics["session_id"] = facts["session_id"]
     if facts["mode"] == "timed":
         if facts["end_reason"] != "limit":
-            return
+            return None
 
         minutes = facts["summary_duration"] / 60
     elif facts["duration_ms"] == 0:
@@ -40,7 +42,9 @@ def compute(facts):
     return metrics
 
 
-def average(ids, test_reading, test_mode):
+def average(
+    ids: list[int], test_reading: dict[str, Any], test_mode: str
+) -> dict[str, Any] | None:
     # Mode-blind on purpose: correct only because (1) compute() rejects timed
     # tests that didn't end on "limit", and (2) page tests never end on "limit".
     # If either changes, replace this with a per-mode mapping

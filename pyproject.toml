@@ -15,3 +15,7 @@ omit = [
     "src/terminal.py",
     "src/logging_setup.py",
 ]
+
+[tool.mypy]
+strict=true
+files=["src"]

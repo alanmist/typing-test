@@ -5,7 +5,6 @@ This module is a stateless renderer. It does not track typing position, evaluate
 
 import sys
 
-
 COLOURS = {None: "90", 1: "32", 0: "31"}
 
 
@@ -19,7 +18,7 @@ def text_render(passage: str) -> None:
     sys.stdout.flush()
 
 
-def setup_screen():
+def setup_screen() -> None:
     """Enter the alternate screen once."""
 
     sys.stdout.write("\033[?1049h")
@@ -47,14 +46,14 @@ def char_painter(expected_char: str, row: int, col: int, correct: int | None) ->
     sys.stdout.flush()
 
 
-def restore_screen():
+def restore_screen() -> None:
     """Leave the alternate screen buffer and return to the normal terminal screen."""
 
     sys.stdout.write("\033[?1049l")
     sys.stdout.flush()
 
 
-def clear_screen():
+def clear_screen() -> None:
     """Clear the screen"""
     sys.stdout.write("\033[2J")
     sys.stdout.flush()
