@@ -129,6 +129,14 @@ def update_end_reason(session_id, end_reason):
 def facts(
     session_id=None,
 ) -> dict | None:
+    """Return the raw counts for one session, or None if there is no data.
+
+    With no session_id, the latest session is used.
+
+    Only the last character typed at each position counts, so a mistake
+    that was corrected is not an error. Positions that were backspaced and
+    never retyped are skipped, because they are no longer on screen.
+    """
     try:
         with closing(get_connection()) as conn:
             cur = conn.cursor()
