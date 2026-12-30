@@ -1,7 +1,7 @@
 """logging setup"""
 
 import logging.config
-import filepath
+from typing_test import filepath
 
 
 def setup_logging() -> None:

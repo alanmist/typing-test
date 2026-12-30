@@ -3,7 +3,7 @@
 import sqlite3
 from contextlib import closing
 import logging
-import filepath
+from typing_test import filepath
 from typing import Any
 
 logger = logging.getLogger(__name__)

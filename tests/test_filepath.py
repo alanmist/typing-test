@@ -1,5 +1,5 @@
 import importlib
-import filepath
+from typing_test import filepath
 
 
 def test_filepath_dir(monkeypatch, tmp_path):

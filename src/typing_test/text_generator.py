@@ -2,7 +2,7 @@
 
 import random
 import logging
-import filepath
+from typing_test import filepath
 
 logger = logging.getLogger(__name__)
 

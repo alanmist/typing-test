@@ -1,4 +1,4 @@
-from parser import run
+from typing_test.parser import run
 import pytest
 
 

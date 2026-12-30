@@ -1,4 +1,4 @@
-import text_generator
+from typing_test import text_generator
 import pytest
 
 

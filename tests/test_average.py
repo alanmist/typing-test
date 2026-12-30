@@ -1,5 +1,5 @@
 import pytest
-from logic import average
+from typing_test.logic import average
 
 
 def test_avg_time_comput():

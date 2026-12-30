@@ -1,5 +1,5 @@
 import pytest
-from logic import correctness
+from typing_test.logic import correctness
 
 
 def test_correctness_right():

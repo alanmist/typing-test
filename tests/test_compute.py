@@ -1,5 +1,5 @@
 import pytest
-from logic import compute
+from typing_test.logic import compute
 
 
 def test_time_mode_metrics_compute():

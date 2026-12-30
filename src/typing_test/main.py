@@ -1,18 +1,20 @@
 """entry point, run loop, routes between capture, logic, terminal, storage"""
 
-import capture
-import logic
-import storage
-import terminal
+from typing_test import (
+    capture,
+    logic,
+    storage,
+    terminal,
+    text_generator,
+    parser,
+    logging_setup,
+)
 from datetime import datetime
-import text_generator
-import os
-import signal
-import time
-import parser
-import logging_setup
-import logging
 from types import FrameType
+import logging
+import os
+import time
+import signal
 
 logger = logging.getLogger(__name__)
 

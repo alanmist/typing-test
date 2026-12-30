@@ -1,6 +1,6 @@
 import pytest
-import storage
-import filepath
+from typing_test import filepath
+from typing_test import storage
 from contextlib import closing
 
 
