@@ -1,6 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "typing-test"
+version = "1.0.0"
+description = "A terminal typing test that records every keystroke and measures speed and accuracy"
+requires-python = ">=3.10"
+dependencies = []
 
 
+[project.scripts]
+typing-test = "typing_test.main:main"
 
+[project.optional-dependencies]
+dev = ["pytest", "pytest-cov", "mypy"]
 
 
 
@@ -8,12 +22,14 @@
 testpaths=["tests"]
 pythonpath=["src"]
 
+
+
 [tool.coverage.run]
 omit = [
-    "src/main.py",
-    "src/capture.py",
-    "src/terminal.py",
-    "src/logging_setup.py",
+    "src/typing_test/main.py",
+    "src/typing_test/capture.py",
+    "src/typing_test/terminal.py",
+    "src/typing_test/logging_setup.py",
 ]
 
 [tool.mypy]
