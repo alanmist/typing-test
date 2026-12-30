@@ -69,8 +69,9 @@ set it. Nothing leaves your computer.
 
 ## Development
 
-```
 The design and the decisions behind it are in [docs/DESIGN.md](docs/DESIGN.md).
+
+```
 git clone https://github.com/alanmist/typing-test
 cd typing-test
 python3 -m venv .venv && source .venv/bin/activate
